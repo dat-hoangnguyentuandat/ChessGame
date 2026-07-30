@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- You may freely edit this file. See commented blocks below for -->
+<!-- some examples of how to customize the build. -->
+<!-- (If you delete it and reopen the project it will be recreated.) -->
+<!-- By default, only the Clean and Build commands use this build script. -->
+<!-- Commands such as Run, Debug, and Test only use this build script if -->
+<!-- the Compile on Save feature is turned off for the project. -->
+<!-- You can turn off the Compile on Save (or Deploy on Save) setting -->
+<!-- in the project's Project Properties dialog box.-->
+<project name="ChessGame" default="default" basedir=".">
+    <description>Builds, tests, and runs the project ChessGame.</description>
+    <import file="nbproject/build-impl.xml"/>
+    
+    <!-- Define the classpath for compilation and execution -->
+    <path id="project.class.path">
+        <pathelement location="lib/gson-2.8.9.jar"/>
+        <pathelement location="src"/>
+    </path>
+    
+    <!-- Compile the project -->
+    <target name="compile" depends="init" description="Compile Java sources">
+        <mkdir dir="build/classes"/>
+        <javac srcdir="src" destdir="build/classes" 
+               classpathref="project.class.path" 
+               includeantruntime="false"
+               debug="true" debuglevel="lines,vars,source">
+            <compilerarg value="-Xlint"/>
+        </javac>
+        <copy todir="build/classes">
+            <fileset dir="src" excludes="**/*.java"/>
+        </copy>
+    </target>
+    
+    <!-- Run the server -->
+    <target name="run-server" depends="compile" description="Run the chess game server">
+        <java classname="chessgame.server.Server" fork="true">
+            <classpath>
+                <pathelement location="build/classes"/>
+                <pathelement location="lib/gson-2.8.9.jar"/>
+            </classpath>
+        </java>
+    </target>
+    
+    <!-- Run a client -->
+    <target name="run-client" depends="compile" description="Run a chess game client">
+        <java classname="chessgame.client.Client" fork="true">
+            <classpath>
+                <pathelement location="build/classes"/>
+                <pathelement location="lib/gson-2.8.9.jar"/>
+            </classpath>
+        </java>
+    </target>
+    
+    <!-- Create JAR file -->
+    <target name="jar" depends="compile" description="Create JAR file">
+        <mkdir dir="dist"/>
+        <jar destfile="dist/ChessGame.jar" basedir="build/classes">
+            <manifest>
+                <attribute name="Main-Class" value="chessgame.server.Server"/>
+            </manifest>
+            <zipgroupfileset dir="lib" includes="gson-2.8.9.jar"/>
+        </jar>
+    </target>
+</project>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sảnh Chờ - Cờ Vua Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <link rel="stylesheet" href="css/globals.css">
+    <link rel="stylesheet" href="css/lobby.css">
+</head>
+<body>
+    <div class="lobby-container">
+        <div class="aurora-background">
+            <div class="aurora aurora-1"></div>
+            <div class="aurora aurora-2"></div>
+        </div>
+        <header class="lobby-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15 8H9L12 2Z" fill="currentColor"/>
+                    <circle cx="12" cy="10" r="2" fill="currentColor"/>
+                    <path d="M8 12H16L17 20H7L8 12Z" fill="currentColor"/>
+                    <rect x="6" y="20" width="12" height="2" fill="currentColor"/>
+                </svg>
+                <span>Cờ Vua Online</span>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Đăng xuất
+            </button>
+        </header>
+        
+        <main class="lobby-content">
+            <div class="welcome-section">
+                <h1>Sảnh Chờ</h1>
+                <p class="welcome-text">
+                    <i class="fas fa-user-circle"></i>
+                    Xin chào, <span id="usernameDisplay" class="username-highlight">Người chơi</span>
+                </p>
+            </div>
+            
+            <div class="rating-card" id="userRating">
+                <div class="rating-icon"><i class="fa-solid fa-star"></i></div>
+                <div class="rating-info">
+                    <span class="rating-label">Điểm Elo của bạn</span>
+                    <span class="rating-value">1200</span>
+                </div>
+            </div>
+            
+            <div class="status-card">
+                <div id="status" class="status-message"><i class="fas fa-spinner fa-spin"></i> Đang tải thông tin...</div>
+                <div id="waitTime" class="wait-time"></div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary btn-large" onclick="findMatch()">
+                    <i class="fas fa-search"></i>
+                    Tìm đối thủ
+                </button>
+                <button class="btn btn-secondary" onclick="leaveMatchmaking()">
+                    <i class="fas fa-times"></i>
+                     Hủy tìm kiếm
+                </button>
+                <button class="btn btn-info" onclick="showMatchHistory()">
+                    <i class="fas fa-history"></i>
+                    Lịch sử đấu
+                </button>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modal Lịch sử đấu -->
+    <div id="historyModal" class="modal">
+        <div class="modal-overlay" onclick="closeHistoryModal()"></div>
+        <div class="modal-content history-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-history"></i> Lịch sử đấu</h2>
+                <button class="btn-close" onclick="closeHistoryModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="historyContent" class="history-content">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Đang tải lịch sử...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Replay trận đấu -->
+    <div id="replayModal" class="modal">
+        <div class="modal-overlay" onclick="closeReplayModal()"></div>
+        <div class="modal-content replay-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-play-circle"></i> Xem lại trận đấu</h2>
+                <button class="btn-close" onclick="closeReplayModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="replay-container">
+                    <div class="replay-info">
+                        <div class="player-names">
+                            <div class="player white-player">
+                                <i class="fas fa-chess-king"></i>
+                                <span id="replayWhitePlayer">Trắng</span>
+                            </div>
+                            <span class="vs">vs</span>
+                            <div class="player black-player">
+                                <i class="fas fa-chess-king"></i>
+                                <span id="replayBlackPlayer">Đen</span>
+                            </div>
+                        </div>
+                        <div id="replayResult" class="replay-result"></div>
+                    </div>
+                    
+                    <div id="replayBoard" class="replay-board"></div>
+                    
+                    <div class="replay-controls">
+                        <button class="btn btn-control" onclick="replayFirst()">
+                            <i class="fas fa-fast-backward"></i>
+                        </button>
+                        <button class="btn btn-control" onclick="replayPrev()">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="btn btn-control btn-play" onclick="toggleAutoPlay()">
+                            <i class="fas fa-play" id="playIcon"></i>
+                        </button>
+                        <button class="btn btn-control" onclick="replayNext()">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button class="btn btn-control" onclick="replayLast()">
+                            <i class="fas fa-fast-forward"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="moves-list" id="movesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="js/lobby.js"></script>
+    <script>
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

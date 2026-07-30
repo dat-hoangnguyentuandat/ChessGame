@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trận Đấu - Cờ Vua Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/globals.css">
+    <link rel="stylesheet" href="css/chessboard.css">
+</head>
+<body>
+    <div class="game-layout">
+        <div class="aurora-background">
+            <div class="aurora aurora-1"></div>
+            <div class="aurora aurora-2"></div>
+            <div class="aurora aurora-3"></div>
+        </div>
+        <header class="game-header">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15 8H9L12 2Z" fill="currentColor"/>
+                    <circle cx="12" cy="10" r="2" fill="currentColor"/>
+                    <path d="M8 12H16L17 20H7L8 12Z" fill="currentColor"/>
+                    <rect x="6" y="20" width="12" height="2" fill="currentColor"/>
+                </svg>
+                <span>Cờ Vua Online</span>
+            </div>
+            <div class="match-title"><i class="fas fa-chess-king"></i> Trận Đấu</div>
+        </header>
+        
+        <main class="game-container">
+            <div class="game-main">
+                <div class="player-bar player-bar-top">
+                    <div class="player-avatar">
+                        <i class="fa-solid fa-user-astronaut fa-lg"></i>
+                    </div>
+                    <div class="player-details">
+                        <span id="topPlayerName" class="player-name">Đối thủ: Đang tải...</span>
+                        <span id="topPlayerColor" class="player-color">Quân Đen</span>
+                    </div>
+                    <div class="player-rating">
+                        <i class="fas fa-star"></i> <span id="topPlayerRating">1200</span>
+                    </div>
+                </div>
+                
+                <div class="board-wrapper">
+                    <div id="board" class="chess-board"></div>
+                </div>
+                
+                <div class="player-bar player-bar-bottom">
+                    <div class="player-avatar">
+                        <i class="fa-solid fa-user-secret fa-lg"></i>
+                    </div>
+                    <div class="player-details">
+                        <span id="bottomPlayerName" class="player-name">Bạn: Đang tải...</span>
+                        <span id="bottomPlayerColor" class="player-color">Quân Trắng</span>
+                    </div>
+                    <div class="player-rating">
+                        <i class="fas fa-star"></i> <span id="bottomPlayerRating">1200</span>
+                    </div>
+                </div>
+                
+                <div class="game-info-mobile">
+                    <div class="info-item">
+                        <span class="info-label">Bạn:</span>
+                        <span id="yourColor" class="info-value">Đang tải...</span>
+                    </div>
+                    <div id="timer" class="timer-display"><i class="fas fa-clock"></i> Thời gian: 1:00</div>
+                </div>
+            </div>
+            
+            <aside class="game-sidebar">
+                <div class="sidebar-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-info-circle"></i> Thông tin trận đấu</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="info-row">
+                            <span class="info-label">Bạn:</span>
+                            <span id="yourColor2" class="info-value">Đang tải...</span>
+                        </div>
+                        <div id="timer2" class="timer-large"><i class="fas fa-hourglass-half"></i> Thời gian: 1:00</div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list-ol"></i> Lịch sử nước đi</h3>
+                    </div>
+                    <div id="movesBox" class="moves-content"></div>
+                </div>
+                
+                <div class="sidebar-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-comments"></i> Trò chuyện</h3>
+                    </div>
+                    <div id="chatBox" class="chat-content"></div>
+                    <div class="chat-input-wrapper">
+                        <input id="chatInput" type="text" placeholder="Nhắn tin..." onkeypress="if(event.key==='Enter') sendChat()">
+                        <button class="btn-send" onclick="sendChat()" aria-label="Gửi tin nhắn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+    
+    <!-- Game Over Modal -->
+    <div id="gameOverModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content animate__animated">
+            <div class="modal-icon">
+                <i id="modalIcon" class="fas fa-trophy fa-2x"></i>
+            </div>
+            <h2 id="modalMessage" class="modal-title">Trò chơi kết thúc</h2>
+            <p id="modalResult" class="modal-result">Chúc mừng bạn đã chiến thắng!</p>
+            <div class="modal-buttons">
+                <button id="leaveButton" class="btn btn-primary"><i class="fas fa-door-open"></i> Rời khỏi trận đấu</button>
+                <button id="stayButton" class="btn btn-secondary"><i class="fas fa-eye"></i> Ở lại xem</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.2/chess.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
